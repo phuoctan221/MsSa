@@ -84,6 +84,13 @@ const zodMessage = (err) => {
 };
 const handle = (fn) => (req, res, next) =>
   Promise.resolve(fn(req, res)).catch(next);
+// Trang gốc: mở thẳng địa chỉ server (VD trên Render) để biết backend đang chạy.
+app.get("/", (req, res) => {
+  res.status(200).json({
+    status: "success",
+    message: "MSSA Backend is running!",
+  });
+});
 app.get("/api/health", (_req, res) => res.json({ ok: true, name: "MsSa API" }));
 app.post(
   "/api/auth/login",
