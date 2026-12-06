@@ -29,7 +29,11 @@ import {
 } from "lucide-react";
 import "./style.css";
 import { PROVINCES } from "./provinces.js";
-const API = import.meta.env.VITE_API_URL || "http://localhost:4000";
+// Bỏ dấu "/" thừa ở cuối để tránh gọi nhầm "//api/..." (server trả 404).
+const API = (import.meta.env.VITE_API_URL || "http://localhost:4000").replace(
+  /\/+$/,
+  "",
+);
 const placeholder =
   "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1000&q=80";
 const types = [
