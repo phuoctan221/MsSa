@@ -1,15 +1,11 @@
-# Cấu hình Netlify cho trang QUẢN TRỊ (thư mục admin).
-# Trên Netlify, site admin cần đặt Base directory = admin
-# (Site configuration → Build & deploy → Build settings) để Netlify đọc file này.
-# File netlify.toml ở thư mục gốc là của trang khách (client), không sửa file đó.
 [build]
+  base = "admin"
   command = "npm install --no-audit --no-fund && npm run build"
   publish = "dist"
 
 [build.environment]
   NODE_VERSION = "22"
 
-# Mọi đường dẫn đều trả về index.html (ứng dụng một trang).
 [[redirects]]
   from = "/*"
   to = "/index.html"
