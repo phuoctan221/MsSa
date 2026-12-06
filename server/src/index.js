@@ -27,22 +27,31 @@ app.disable("x-powered-by");
 app.set("trust proxy", Number(process.env.TRUST_PROXY ?? 1));
 app.use(helmet());
 app.use(express.json({ limit: "1mb" }));
-const allowed = (
-  process.env.CLIENT_ORIGIN || "http://localhost:5174,http://localhost:5175"
-)
-  .split(",")
-  .map((s) => s.trim().replace(/\/+$/, ""))
-  .filter(Boolean);
-// Chỉ cho phép các địa chỉ trong CLIENT_ORIGIN (cách nhau dấu phẩy) gọi API.
+const allowed = [
+  "https://bds-mssa.netlify.app",
+  ...(process.env.CLIENT_ORIGIN ||
+    "http://localhost:5174,http://localhost:5175"
+  ).split(",")
+    .map(s => s.trim().replace(/\/+$/, ""))
+    .filter(Boolean)
+];
+
 app.use(
   cors({
-    origin: (origin, cb) =>
-      !origin || allowed.includes(origin)
-        ? cb(null, true)
-        : cb(null, false),
+    origin: (origin, callback) => {
+      if (!origin || allowed.includes(origin)) {
+        return callback(null, true);
+      }
+
+      return callback(null, false);
+    },
     credentials: true,
-  }),
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"]
+  })
 );
+
+console.log("Allowed CORS origins:", allowed);
 app.use(
   "/api",
   rateLimit({
