@@ -1,0 +1,19 @@
+# The repository is a monorepo: `client` (public site, Vite + React),
+# `admin` (separate admin app, Vite + React) and `server` (Express API, hosted elsewhere).
+# This Netlify project deploys the public site in `client`.
+[build]
+  base = "client"
+  # Install dependencies explicitly so the build also works when the deploy
+  # runs the build command without a separate install step.
+  command = "npm install --no-audit --no-fund && npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# The site uses client-side routing (React Router), so unknown paths
+# must fall back to index.html (mirrors client/vercel.json).
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
