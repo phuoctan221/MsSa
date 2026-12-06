@@ -33,12 +33,14 @@ const allowed = (
   .split(",")
   .map((s) => s.trim().replace(/\/+$/, ""))
   .filter(Boolean);
+// Chỉ cho phép các địa chỉ trong CLIENT_ORIGIN (cách nhau dấu phẩy) gọi API.
 app.use(
   cors({
     origin: (origin, cb) =>
       !origin || allowed.includes(origin)
         ? cb(null, true)
         : cb(null, false),
+    credentials: true,
   }),
 );
 app.use(
