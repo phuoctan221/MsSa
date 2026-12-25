@@ -580,8 +580,13 @@ h1 em {
   border-top: 1px solid #335246;
   margin-top: 45px;
   padding-top: 20px;
-  font-size: 12px;
-  color: #a4baaf;
+  font-size: 13px;
+  color: #b9cfc2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px 24px;
 }
 .listing-page,
 .detail {
@@ -1136,5 +1141,137 @@ h1 em {
   .filter-panel.open {
     top: 137px;
     max-height: calc(100vh - 150px);
+  }
+}
+
+/* ===== Liên hệ chuyên nghiệp: banner CTA + footer ===== */
+.strip-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.strip-actions .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn.ghost-light {
+  background: transparent;
+  color: #fff;
+  border: 1.5px solid #ffffffb3;
+}
+.btn.ghost-light:hover {
+  background: #ffffff22;
+}
+.footer-social {
+  display: flex;
+  gap: 10px;
+  margin-top: 6px;
+}
+.footer-social a {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #1c4235;
+  color: #fff;
+  transition: background 0.2s, transform 0.2s;
+}
+.footer-social a:hover {
+  background: #17875e;
+  transform: translateY(-2px);
+}
+.footer-social .zalo-mini {
+  font-size: 12px;
+  font-weight: 800;
+}
+.contact-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.contact-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+  color: #d5e6dd;
+}
+.contact-list svg {
+  flex: none;
+  margin-top: 1px;
+  color: #5fd3a2;
+}
+.contact-list a:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+.footer-quick {
+  display: flex;
+  gap: 18px;
+}
+.footer-quick a:hover {
+  color: #fff;
+}
+.footer-credit b {
+  color: #fff;
+  font-weight: 700;
+}
+@media (max-width: 720px) {
+  .strip-actions {
+    width: 100%;
+  }
+  .strip-actions .btn {
+    flex: 1 1 calc(50% - 6px);
+    justify-content: center;
+    min-height: 46px;
+  }
+  .footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.footer-bottom {
+  padding-right: 90px; /* chừa chỗ cho nút Facebook/Zalo nổi */
+}
+@media (max-width: 720px) {
+  .footer-bottom {
+    padding-right: 90px;
+  }
+  .footer-grid > div:last-child {
+    grid-column: 1 / -1;
+  }
+}
+.footer-credit a:hover b {
+  text-decoration: underline;
+}
+
+.banner-image-section {
+  background: #fff;
+  line-height: 0;
+}
+.banner-image-section a {
+  display: block;
+}
+.banner-image-only {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* Banner ảnh: khung cố định, ảnh phủ kín và cắt phần thừa, không phụ thuộc kích cỡ ảnh gốc */
+.banner-image-only {
+  height: 320px;
+  object-fit: cover;
+  object-position: center;
+}
+@media (max-width: 720px) {
+  .banner-image-only {
+    height: 180px;
   }
 }

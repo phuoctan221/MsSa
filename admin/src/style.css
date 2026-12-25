@@ -2528,3 +2528,28 @@ h1 {
     justify-content: center;
   }
 }
+
+.ai-fill {
+  border: 1px dashed var(--primary, #2563eb);
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 16px;
+  background: rgba(37, 99, 235, 0.04);
+}
+.ai-fill label b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.ai-fill textarea {
+  width: 100%;
+  resize: vertical;
+}
+.ai-fill-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}

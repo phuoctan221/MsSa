@@ -20,7 +20,7 @@ import {
   clearSession,
   canAny,
 } from "./api.js";
-import { NoAccess } from "./ui.jsx";
+import { NoAccess, ConfirmDialog } from "./ui.jsx";
 import Dashboard from "./dashboard.jsx";
 import PropertiesPage from "./properties.jsx";
 import AdministratorsPage from "./administrators.jsx";
@@ -99,6 +99,7 @@ function Admin() {
   const [view, setView] = useState("dashboard");
   const [activities, setActivities] = useState(null);
   const [showNotif, setShowNotif] = useState(false);
+  const [confirmLogout, setConfirmLogout] = useState(false);
   const [searchInput, setSearchInput] = useState("");
   const [searchTarget, setSearchTarget] = useState("properties");
   const [globalSearch, setGlobalSearch] = useState(null);
@@ -123,6 +124,7 @@ function Admin() {
   }
 
   function logout() {
+    setConfirmLogout(false);
     clearSession();
     setSessionState({ token: "", profile: null, permissions: [] });
     setEmail("");
@@ -238,7 +240,7 @@ function Admin() {
             <ExternalLink size={15} /> <span>Xem website</span>
             <em className="nav-short">Website</em>
           </a>
-          <button type="button" className="side-logout" onClick={logout}>
+          <button type="button" className="side-logout" onClick={() => setConfirmLogout(true)}>
             <LogOut size={15} /> <span>Đăng xuất</span>
           </button>
         </div>
@@ -329,7 +331,7 @@ function Admin() {
             <button
               type="button"
               className="btn outline small topbar-logout"
-              onClick={logout}
+              onClick={() => setConfirmLogout(true)}
               title="Đăng xuất"
             >
               <LogOut size={15} /> <span>Đăng xuất</span>
@@ -358,6 +360,16 @@ function Admin() {
           )}
         </div>
       </div>
+      {confirmLogout && (
+        <ConfirmDialog
+          title="Đăng xuất"
+          message="Bạn có chắc chắn muốn đăng xuất khỏi trang quản trị không?"
+          confirmLabel="Đăng xuất"
+          tone="danger"
+          onConfirm={logout}
+          onCancel={() => setConfirmLogout(false)}
+        />
+      )}
     </div>
   );
 }

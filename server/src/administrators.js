@@ -32,14 +32,14 @@ const adminBase = z.object({
   status: z.enum(["active", "disabled"]),
 });
 const adminCreate = adminBase.extend({
-  password: z.string().min(12, "Mật khẩu tối thiểu 12 ký tự"),
+  password: z.string().min(8, "Mật khẩu tối thiểu 8 ký tự"),
 }).transform(({ password, ...rest }) => ({ ...rest, password }));
 const adminUpdate = adminBase.partial().refine(
   (value) => Object.keys(value).length > 0,
   { message: "Không có dữ liệu để cập nhật" },
 );
 const passwordSchema = z.object({
-  password: z.string().min(12, "Mật khẩu tối thiểu 12 ký tự"),
+  password: z.string().min(8, "Mật khẩu tối thiểu 8 ký tự"),
 });
 const roleCreate = z.object({
   key: z.string().trim().toLowerCase().min(2).max(50).regex(/^[a-z0-9_]+$/),

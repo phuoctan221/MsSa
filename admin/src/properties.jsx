@@ -12,6 +12,7 @@ import {
   ExternalLink,
   FileClock,
   Building2,
+  Sparkles,
 } from "lucide-react";
 import { CLIENT_URL, request, authHeaders, money, moneyWords } from "./api.js";
 import { useAddressData, findPlace } from "./address.js";
@@ -55,6 +56,23 @@ const DIRECTIONS = [
   "Tây Nam",
   "Tây Bắc",
 ];
+const AI_FIELD_LABELS = {
+  title: "Tiêu đề",
+  description: "Mô tả",
+  transaction: "Loại giao dịch",
+  type: "Loại BĐS",
+  price: "Giá",
+  area: "Diện tích",
+  province: "Tỉnh/TP",
+  district: "Quận/huyện",
+  ward: "Phường/xã",
+  street: "Đường",
+  address: "Địa chỉ",
+  direction: "Hướng",
+  bedrooms: "Phòng ngủ",
+  bathrooms: "WC",
+  legalStatus: "Pháp lý",
+};
 const blankProperty = {
   title: "",
   description: "",
@@ -153,6 +171,9 @@ export default function Properties({ searchRequest }) {
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState("");
   const [uploadEnabled, setUploadEnabled] = useState(null);
+  const [aiText, setAiText] = useState("");
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiFilled, setAiFilled] = useState([]);
   const addressData = useAddressData();
   const editingOpen = Boolean(editing);
   const provinceEntry = editing ? findPlace(addressData, editing.province) : null;
@@ -281,6 +302,52 @@ export default function Properties({ searchRequest }) {
     setMaxPrice("");
     setFeatured("");
     setPage(1);
+  }
+
+  async function aiFill() {
+    setAiBusy(true);
+    setAiFilled([]);
+    try {
+      const result = await request("/api/admin/properties/ai-fill", {
+        method: "POST",
+        headers: authHeaders(),
+        body: JSON.stringify({ text: aiText }),
+      });
+      const isEmpty = (v) => v === "" || v == null || v === 0;
+      const filled = [];
+      // Đổi tên tỉnh/quận/phường AI trả về thành đúng tên trong danh sách địa chỉ.
+      const provinceHit = findPlace(addressData, result.province);
+      if (provinceHit) result.province = provinceHit[0];
+      const districtHit = findPlace(provinceHit?.[1] || [], result.district);
+      if (districtHit) {
+        result.district = districtHit[0];
+        const wardHit = findPlace(districtHit[1], result.ward);
+        if (wardHit) result.ward = wardHit[0];
+      }
+      setEditing((form) => {
+        const next = { ...form };
+        for (const [key, value] of Object.entries(result)) {
+          // Giao dịch/loại/tỉnh luôn có giá trị mặc định nên cho AI ghi đè;
+          // các ô còn lại chỉ điền khi đang trống.
+          const always = ["transaction", "type", "province"].includes(key);
+          if (always || isEmpty(form[key])) {
+            next[key] = value;
+            filled.push(AI_FIELD_LABELS[key] || key);
+          }
+        }
+        return next;
+      });
+      setAiFilled(filled);
+      setToast({
+        message: Object.keys(result).length
+          ? "AI đã điền form, vui lòng kiểm tra lại trước khi lưu"
+          : "AI không tìm thấy thông tin nào để điền",
+      });
+    } catch (err) {
+      setToast({ type: "error", message: err.message });
+    } finally {
+      setAiBusy(false);
+    }
   }
 
   async function save(e) {
@@ -762,6 +829,37 @@ export default function Properties({ searchRequest }) {
           }
         >
           <form id="property-form" className="editor" onSubmit={save}>
+            {!editing._id && (
+              <div className="ai-fill">
+                <label>
+                  <b>
+                    <Sparkles size={16} /> Điền tự động bằng AI
+                  </b>
+                  <textarea
+                    rows="5"
+                    maxLength="8000"
+                    value={aiText}
+                    onChange={(e) => setAiText(e.target.value)}
+                    placeholder="Dán đoạn mô tả bất động sản vào đây, ví dụ: Bán nhà 3 tầng đường Nguyễn Văn Linh, Hải Châu, Đà Nẵng, 80m2, 4 phòng ngủ, giá 6,5 tỷ, sổ hồng riêng..."
+                  />
+                </label>
+                <div className="ai-fill-actions">
+                  <small className="field-hint">
+                    {aiFilled.length
+                      ? "Đã điền: " + aiFilled.join(", ") + ". Hãy kiểm tra lại."
+                      : "AI chỉ điền thông tin có trong văn bản và các ô còn trống."}
+                  </small>
+                  <button
+                    type="button"
+                    className="btn outline small"
+                    disabled={aiBusy || aiText.trim().length < 20}
+                    onClick={aiFill}
+                  >
+                    {aiBusy ? "Đang phân tích..." : "Phân tích & điền form"}
+                  </button>
+                </div>
+              </div>
+            )}
             <div className="form-grid">
               <label className="wide">
                 Tiêu đề *

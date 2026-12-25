@@ -6,10 +6,10 @@ if (
   !process.env.MONGO_URI ||
   !process.env.ADMIN_EMAIL ||
   !process.env.ADMIN_PASSWORD ||
-  process.env.ADMIN_PASSWORD.length < 12
+  process.env.ADMIN_PASSWORD.length < 8
 ) {
   console.error(
-    "Set MONGO_URI, ADMIN_EMAIL and ADMIN_PASSWORD (12+ characters)",
+    "Set MONGO_URI, ADMIN_EMAIL and ADMIN_PASSWORD (8+ characters)",
   );
   process.exit(1);
 }

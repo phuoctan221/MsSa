@@ -316,8 +316,8 @@ export default function Administrators({ searchRequest }) {
       const isEdit = Boolean(adminForm._id);
       const payload = buildAdminPayload(adminForm);
       if (!isEdit) {
-        if (adminForm.password.length < 12)
-          throw Error("Mật khẩu tối thiểu 12 ký tự");
+        if (adminForm.password.length < 8)
+          throw Error("Mật khẩu tối thiểu 8 ký tự");
         payload.password = adminForm.password;
       }
       const result = await request(
@@ -1087,13 +1087,13 @@ export default function Administrators({ searchRequest }) {
                 : "Mật khẩu *"}
               <input
                 type="password"
-                minLength="12"
+                minLength="8"
                 required={!adminForm._id}
                 value={adminForm.password}
                 onChange={(e) =>
                   setAdminForm({ ...adminForm, password: e.target.value })
                 }
-                placeholder="Tối thiểu 12 ký tự"
+                placeholder="Tối thiểu 8 ký tự"
               />
             </label>
             <div className="wide">

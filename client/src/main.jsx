@@ -18,6 +18,7 @@ import {
   Menu,
   X,
   Phone,
+  Mail,
   MessageCircle,
   SlidersHorizontal,
   CheckCircle,
@@ -93,6 +94,7 @@ const SITE_CONTACT = {
     import.meta.env.VITE_CONTACT_PHONE ??
     "0905 011 527",
   email: import.meta.env.VITE_CONTACT_EMAIL || "",
+
 };
 const telHref = (value) => "tel:" + String(value).replace(/[^\d+]/g, "");
 // Link YouTube → link nhúng; link khác trả về rỗng (hiển thị dạng liên kết).
@@ -155,11 +157,35 @@ function Header() {
     </header>
   );
 }
+// Link Facebook do admin nhập (dùng cho footer và nút nổi).
+function useFacebook() {
+  const [facebook, setFacebook] = useState("");
+  useEffect(() => {
+    let cancelled = false;
+    fetch(API + "/api/settings/social")
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((data) => !cancelled && setFacebook(data.facebook || ""))
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  return facebook;
+}
+const FacebookIcon = ({ size = 20 }) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true">
+    <path
+      fill="currentColor"
+      d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.6-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.9v3h2.6V21h3z"
+    />
+  </svg>
+);
 function Footer() {
+  const zalo = zaloDigits(SITE_CONTACT.zalo);
   return (
     <footer id="lien-he" className="footer">
       <div className="container footer-grid">
-        <div>
+        <div className="footer-brand">
           <Link className="logo" to="/" aria-label="MsSa – Trang chủ">
             <img
               className="logo-img footer-logo"
@@ -179,28 +205,50 @@ function Footer() {
         </div>
         <div>
           <strong>Liên hệ</strong>
-          <p>{SITE_CONTACT.name}</p>
-          {SITE_CONTACT.phone && (
-            <a href={telHref(SITE_CONTACT.phone)}>
-              Hotline: {SITE_CONTACT.phone}
-            </a>
-          )}
-          {zaloDigits(SITE_CONTACT.zalo) && (
-            <a
-              href={"https://zalo.me/" + zaloDigits(SITE_CONTACT.zalo)}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Zalo: {SITE_CONTACT.zalo}
-            </a>
-          )}
-          {SITE_CONTACT.email && (
-            <a href={"mailto:" + SITE_CONTACT.email}>{SITE_CONTACT.email}</a>
-          )}
+          <ul className="contact-list">
+            {SITE_CONTACT.phone && (
+              <li>
+                <Phone size={17} />
+                <a href={telHref(SITE_CONTACT.phone)}>
+                  Hotline: {SITE_CONTACT.phone}
+                </a>
+              </li>
+            )}
+            {zalo && (
+              <li>
+                <MessageCircle size={17} />
+                <a
+                  href={"https://zalo.me/" + zalo}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Zalo: {SITE_CONTACT.zalo}
+                </a>
+              </li>
+            )}
+            {SITE_CONTACT.email && (
+              <li>
+                <Mail size={17} />
+                <a href={"mailto:" + SITE_CONTACT.email}>{SITE_CONTACT.email}</a>
+              </li>
+            )}
+          </ul>
         </div>
       </div>
       <div className="container footer-bottom">
-        © {new Date().getFullYear()} MsSa Real Estate. All rights reserved.
+        <span>
+          © {new Date().getFullYear()} MsSa Real Estate. All rights reserved.
+        </span>
+        <span className="footer-credit">
+          Designed by{" "}
+          <a
+            href="https://www.facebook.com/phuoctannn"
+            target="_blank"
+            rel="noreferrer"
+          >
+            <b>ThomasDang</b>
+          </a>
+        </span>
       </div>
     </footer>
   );
@@ -894,8 +942,8 @@ class ErrorBoundary extends React.Component {
 const DEFAULT_BANNER = {
   enabled: true,
   eyebrow: "MS SA REAL ESTATE",
-  title: "Một nơi ở tốt, một khởi đầu mới.",
-  description: "Khám phá danh sách bất động sản đang được giới thiệu.",
+  title: "Bạn cần tư vấn mua, bán hoặc thuê?",
+  description: "Liên hệ ngay để được tư vấn miễn phí và xem nhà nhanh chóng.",
   buttonText: "Xem bất động sản",
   buttonLink: "/nha-dat",
   image: "",
@@ -929,6 +977,31 @@ function PromoBanner() {
         </Link>
       )
     ) : null;
+  // Có ảnh: chỉ hiện ảnh nằm ngang theo đúng tỉ lệ gốc, không phủ màu/chữ.
+  if (banner.image) {
+    const img = (
+      <img
+        className="banner-image-only"
+        src={banner.image}
+        alt={banner.title || "Banner"}
+      />
+    );
+    return (
+      <section className="banner-image-section">
+        {link ? (
+          external ? (
+            <a href={link} target="_blank" rel="noreferrer">
+              {img}
+            </a>
+          ) : (
+            <Link to={link}>{img}</Link>
+          )
+        ) : (
+          img
+        )}
+      </section>
+    );
+  }
   return (
     <section
       className={`contact-strip theme-${banner.theme || "green"}${
@@ -950,17 +1023,7 @@ function PromoBanner() {
 
 // Nút liên hệ nổi góc phải: Facebook (link do admin nhập) ở trên, Zalo ở dưới.
 function FloatingContacts() {
-  const [facebook, setFacebook] = useState("");
-  useEffect(() => {
-    let cancelled = false;
-    fetch(API + "/api/settings/social")
-      .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then((data) => !cancelled && setFacebook(data.facebook || ""))
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const facebook = useFacebook();
   const zalo = zaloDigits(SITE_CONTACT.zalo);
   if (!zalo && !facebook) return null;
   return (
